@@ -5,9 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
-  schedule:
-    - cron: '21 21 * * 2'
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
