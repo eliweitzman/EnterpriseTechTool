@@ -472,12 +472,13 @@ if ($runningFromScript) {
     $ettScriptPath = $MyInvocation.MyCommand.Path
 }
 $ettExecutablePath = [Environment]::GetCommandLineArgs()[0]
+$ettWorkingDirectory = (Get-Location).ProviderPath
 if (Start-ETTElevated `
     -ConfiguredAdminMode $ConfiguredAdminMode `
     -CurrentlyElevated $adminmode `
     -ScriptPath $ettScriptPath `
     -ExecutablePath $ettExecutablePath `
-    -WorkingDirectory $PSScriptRoot) {
+    -WorkingDirectory $ettWorkingDirectory) {
     exit
 }
 

@@ -279,9 +279,16 @@ Assert-True -Condition ($lapsSource -match [regex]::Escape('DecryptionCredential
 Assert-True -Condition ($settingsSource -match [regex]::Escape('$defenderEnrollCheckActiveCheckBox.Checked = $DefenderEnrollCheck')) -Message 'The Settings checkbox does not read the saved Defender value.'
 Assert-True -Condition ($settingsSource -match [regex]::Escape('elseif ($settings.ETTSettingsGUI -eq $false)')) -Message 'The Settings disabled branch does not use ETTSettingsGUI.'
 Assert-True -Condition ($settingsSource -notmatch 'Set-Content -Path "\.\\ETTConfig\.json"') -Message 'Settings still writes directly to the live config.'
-Assert-Equal -Expected 0 -Actual @(Get-ChildItem -LiteralPath (Join-Path -Path $repositoryRoot -ChildPath 'MiniClients\DeprecatedClients') -File).Count -Message 'Obsolete clients remain in the maintained tree.'
+$deprecatedClientsPath = Join-Path -Path $repositoryRoot -ChildPath 'MiniClients\DeprecatedClients'
+$deprecatedClientCount = 0
+if (Microsoft.PowerShell.Management\Test-Path -LiteralPath $deprecatedClientsPath -PathType Container) {
+    $deprecatedClientCount = @(Get-ChildItem -LiteralPath $deprecatedClientsPath -File).Count
+}
+Assert-Equal -Expected 0 -Actual $deprecatedClientCount -Message 'Obsolete clients remain in the maintained tree.'
 $entryPoint = Get-Content -LiteralPath (Join-Path -Path $repositoryRoot -ChildPath 'ETT.ps1') -Raw
 Assert-True -Condition ($entryPoint -notmatch 'Create-ToastNotification -Icon \[System\.Windows\.Forms\.ToolTipIcon\]::Error') -Message 'The PS2EXE compliance toast still passes an enum expression as an argument.'
+Assert-True -Condition ($entryPoint -match [regex]::Escape('$ettWorkingDirectory = (Get-Location).ProviderPath')) -Message 'ETT relaunch does not preserve the current filesystem working directory.'
+Assert-True -Condition ($entryPoint -match [regex]::Escape('-WorkingDirectory $ettWorkingDirectory')) -Message 'ETT relaunch does not pass the preserved working directory.'
 
 # Evaluate the startup assignments without starting the GUI.
 $ast = [System.Management.Automation.Language.Parser]::ParseInput($entryPoint, [ref]$null, [ref]$null)

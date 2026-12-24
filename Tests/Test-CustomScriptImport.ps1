@@ -171,6 +171,10 @@ Write-Output $message
     Save-ETTConfigAtomically -ConfigPath $minimalConfigPath -Config $atomicConfig
     $savedAtomicConfig = Get-Content -LiteralPath $minimalConfigPath -Raw | ConvertFrom-Json
     Assert-Equal -Expected 2 -Actual @($savedAtomicConfig.ExtraSetting.lines).Count -Message 'Atomic settings save lost nested data.'
+    $savedAtomicBytes = [System.IO.File]::ReadAllBytes($minimalConfigPath)
+    Assert-Equal -Expected 0xEF -Actual $savedAtomicBytes[0] -Message 'Atomic settings save is missing the UTF-8 BOM.'
+    Assert-Equal -Expected 0xBB -Actual $savedAtomicBytes[1] -Message 'Atomic settings save is missing the UTF-8 BOM.'
+    Assert-Equal -Expected 0xBF -Actual $savedAtomicBytes[2] -Message 'Atomic settings save is missing the UTF-8 BOM.'
 
     $beforeLockedSave = Get-ConfigSnapshot -Path $minimalConfigPath
     $lockedStream = [System.IO.File]::Open(

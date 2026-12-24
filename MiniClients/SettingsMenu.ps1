@@ -181,7 +181,7 @@ function Save-ETTConfigAtomically {
 
     try {
         $serializedConfig = $Config | ConvertTo-Json -Depth 10 -ErrorAction Stop
-        [System.IO.File]::WriteAllText($temporaryPath, $serializedConfig, (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText($temporaryPath, $serializedConfig, (New-Object System.Text.UTF8Encoding($true)))
         [System.IO.File]::Replace($temporaryPath, $resolvedConfigPath, $backupPath)
         $replacementSucceeded = $true
     }
